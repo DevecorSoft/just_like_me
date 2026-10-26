@@ -11,7 +11,7 @@ docker run -d \
   -v hindsight_pgdata:/var/lib/postgresql/data \
   pgvector/pgvector:pg16
 
-python3 -m pip install hindsight-api
+uv tool install hindsight-api
 
 export HINDSIGHT_API_LLM_PROVIDER=none
 export HINDSIGHT_API_DATABASE_URL=postgresql://postgres:mysecretpassword@localhost:15432/hindsight
