@@ -18,7 +18,8 @@ just_like_me.instructions.install
 
 - `just_like_me.skills.install --base-url <url>`: Installs `recall-discernment` to
   `~/.agents/skills/recall-discernment/SKILL.md` configured with the specified
-  Hindsight API URL, to recall decisions, reasons and applicability limits.
+  Hindsight API URL, to recall decisions, reasons and applicability limits at least
+  once per session, then reuse results unless a decision needs more evidence.
 - `just_like_me.instructions.install`: Combines the packaged `instructions.md`
   discernment content with the shared execution rules and installs the result to
   `~/.copilot/instructions/just-like-me-instructions.md`, without accessing Hindsight.
