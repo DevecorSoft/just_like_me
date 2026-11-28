@@ -24,6 +24,8 @@
         <string>86400</string>
         <key>HINDSIGHT_API_REFLECT_WALL_TIMEOUT</key>
         <string>86400</string>
+        <key>HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS</key>
+        <string>16000</string>
         <key>HINDSIGHT_API_LLM_MAX_CONCURRENT</key>
         <string>1</string>
         <key>HINDSIGHT_API_RETAIN_MAX_CONCURRENT</key>
