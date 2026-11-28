@@ -28,8 +28,9 @@ def context_aware_conversation_generator(turns, max_turns_per_chunk=10):
     )
     for i in range(0, len(group), max_turns_per_chunk):
       chunk = group[i: i + max_turns_per_chunk]
+      last_turn_timestamp = chunk[-1][0]["timestamp"]
 
-      yield session_id, [k for j in chunk for k in j]
+      yield session_id, [k for j in chunk for k in j], last_turn_timestamp
 
 
 def run_memory_pipeline(max_turns_per_chunk):
@@ -60,12 +61,17 @@ def run_memory_pipeline(max_turns_per_chunk):
   processed_batches = 0
 
   try:
-    for batch_index, (session_id, messages) in enumerate(
+    for batch_index, (session_id, messages, last_turn_timestamp) in enumerate(
       messages_generator,
       start=1
     ):
       batch_started_at = time.perf_counter()
       raw_messages = json.dumps(messages, ensure_ascii=False)
+      retain_timestamp = (
+        datetime.fromisoformat(last_turn_timestamp)
+        if isinstance(last_turn_timestamp, str)
+        else last_turn_timestamp
+      )
       logger.info(
         "Starting memory batch %d: session_id=%s messages_size=%s",
         batch_index,
@@ -75,6 +81,7 @@ def run_memory_pipeline(max_turns_per_chunk):
       memory_client.retain(
         bank_id=bank_id,
         content=raw_messages,
+        timestamp=retain_timestamp,
         context=f"coding agent conversation, session {session_id}",
         document_id=f"session-{session_id}",
         metadata={
