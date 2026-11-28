@@ -98,6 +98,7 @@ rule.""",
   "consolidation_source_facts_max_tokens": 2048,
   "consolidation_source_facts_max_tokens_per_observation": 1024,
   "max_observations_per_scope": -1,
+  "default_observation_scopes": [["project:*", "env:*"]],
   "observation_scope_limits": None,
 }
 

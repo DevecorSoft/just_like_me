@@ -34,7 +34,8 @@ def context_aware_conversation_generator(turns, max_turns_per_chunk=10):
         )
       ]
       document_id = f"session-{session_id}-turns-{chunk[0]['turn_index']}-{chunk[-1]['turn_index']}"
-      yield session_id, document_id, messages, chunk[-1]["timestamp"], chunk[-1].get("project")
+      last = chunk[-1]
+      yield session_id, document_id, messages, last["timestamp"], last.get("project"), last.get("branch"), last.get("summary")
 
 
 def run_memory_pipeline(max_turns_per_chunk):
@@ -43,7 +44,7 @@ def run_memory_pipeline(max_turns_per_chunk):
   cursor = conn.cursor()
   cursor.execute("""
                  SELECT t.session_id, t.turn_index, t.timestamp, t.user_message, t.assistant_response,
-                        s.repository, s.cwd
+                        s.repository, s.cwd, s.branch, s.summary
                  FROM turns t
                  LEFT JOIN sessions s ON t.session_id = s.id
                  WHERE t.timestamp > ?
@@ -57,6 +58,8 @@ def run_memory_pipeline(max_turns_per_chunk):
       user_message=i[3],
       assistant_response=i[4],
       project=i[5] or (Path(i[6]).name if i[6] else None),
+      branch=i[7],
+      summary=i[8],
     ),
     cursor.fetchall())
   conn.close()
@@ -74,7 +77,7 @@ def run_memory_pipeline(max_turns_per_chunk):
   processed_batches = 0
 
   try:
-    for batch_index, (session_id, document_id, messages, last_turn_ts, project) in enumerate(
+    for batch_index, (session_id, document_id, messages, last_turn_ts, project, branch, summary) in enumerate(
       messages_generator,
       start=1
     ):
@@ -83,6 +86,12 @@ def run_memory_pipeline(max_turns_per_chunk):
       tags = ["source:cron-pipeline", "env:work", "memory:history"]
       if project:
         tags.append(f"project:{project}")
+      context = ", ".join(filter(None, [
+        f"coding agent conversation, session {session_id}",
+        f"project {project}" if project else None,
+        f"branch {branch}" if branch else None,
+        f"summary: {summary}" if summary else None,
+      ]))
       logger.info(
         "Starting memory batch %d: document_id=%s messages_size=%s",
         batch_index,
@@ -93,8 +102,9 @@ def run_memory_pipeline(max_turns_per_chunk):
         bank_id=bank_id,
         content=raw_messages,
         timestamp=datetime.fromisoformat(last_turn_ts) if last_turn_ts else None,
-        context=f"coding agent conversation, session {session_id}",
+        context=context,
         document_id=document_id,
+        entities=[{"text": project, "type": "project"}] if project else None,
         metadata={
           "source": "cron_memory_pipeline",
           "session_id": session_id
@@ -126,8 +136,8 @@ def main() -> None:
   parser.add_argument(
     "--max-turns-per-chunk",
     type=int,
-    default=2,
-    help="Maximum number of turns to process in one memory batch (default: 2)",
+    default=6,
+    help="Maximum number of turns to process in one memory batch (default: 6)",
   )
   args = parser.parse_args()
 

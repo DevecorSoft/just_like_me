@@ -49,6 +49,8 @@ class Test(TestCase):
         ],
         "2026-11-11T09:00:00.000Z",
         "briefly",
+        None,
+        None,
       ),
       next(generator),
     )
@@ -64,6 +66,8 @@ class Test(TestCase):
         ],
         "2026-11-12T10:30:00.000Z",
         "OTR-Germany/handover",
+        None,
+        None,
       ),
       next(generator),
     )
@@ -75,9 +79,9 @@ class Test(TestCase):
     mock_checkpoint.read.return_value = "2026-11-01T00:00:00Z"
     mock_cursor = MagicMock()
     mock_cursor.fetchall.return_value = [
-      ("s1", 0, "2026-11-10T08:00:00.000Z", "u1", "a1", "OTR-Germany/handover", "/tmp/handover"),
-      ("s1", 1, "2026-11-12T10:30:00.123Z", "u2", "a2", "OTR-Germany/handover", "/tmp/handover"),
-      ("s1", 2, "2026-11-12T11:00:00.000Z", "u3", "a3", None, "/tmp/briefly"),
+      ("s1", 0, "2026-11-10T08:00:00.000Z", "u1", "a1", "OTR-Germany/handover", "/tmp/handover", "main", "Auth 401"),
+      ("s1", 1, "2026-11-12T10:30:00.123Z", "u2", "a2", "OTR-Germany/handover", "/tmp/handover", "main", "Auth 401"),
+      ("s1", 2, "2026-11-12T11:00:00.000Z", "u3", "a3", None, "/tmp/briefly", None, None),
     ]
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
@@ -91,5 +95,11 @@ class Test(TestCase):
     self.assertEqual("session-s1-turns-0-1", c0["document_id"])
     self.assertEqual(datetime(2026, 11, 12, 10, 30, 0, 123000, tzinfo=timezone.utc), c0["timestamp"])
     self.assertIn("project:OTR-Germany/handover", c0["tags"])
+    self.assertEqual([{"text": "OTR-Germany/handover", "type": "project"}], c0["entities"])
+    self.assertEqual(
+      "coding agent conversation, session s1, project OTR-Germany/handover, branch main, summary: Auth 401",
+      c0["context"],
+    )
     self.assertEqual("session-s1-turns-2-2", c1["document_id"])
     self.assertIn("project:briefly", c1["tags"])
+    self.assertEqual([{"text": "briefly", "type": "project"}], c1["entities"])
