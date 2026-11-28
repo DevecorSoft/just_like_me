@@ -24,8 +24,6 @@
         <string>86400</string>
         <key>HINDSIGHT_API_REFLECT_WALL_TIMEOUT</key>
         <string>86400</string>
-        <key>HINDSIGHT_API_LLM_SEND_BANK_AS_USER</key>
-        <string>true</string>
         <key>HINDSIGHT_API_LLM_MAX_CONCURRENT</key>
         <string>1</string>
         <key>HINDSIGHT_API_RETAIN_MAX_CONCURRENT</key>
