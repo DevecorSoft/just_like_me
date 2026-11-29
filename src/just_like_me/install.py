@@ -85,6 +85,8 @@ quotations.
 Distinguish explicit user principles from hypotheses inferred across independent cases;
 a single case stays scoped to that case. Duplicate imports are not corroboration.
 Merge equivalent observations rather than multiplying them. Preserve counterexamples.
+When updating an existing observation, preserve its wording and make minimal edits;
+quote source phrases verbatim.
 Separate different projects and circumstances instead of treating differences as 
 errors.
 An explicit correction supersedes an earlier belief only within its stated scope;
