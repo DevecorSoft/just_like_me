@@ -93,7 +93,7 @@ Do not promote assistant suggestions, vague personality labels or operational ev
 into user principles. When evidence is insufficient, retain uncertainty, not a new 
 rule.""",
   "consolidation_max_memories_per_round": 16,
-  "consolidation_llm_batch_size": 1,
+  "consolidation_llm_batch_size": 4,
   "consolidation_llm_parallelism": 1,
   "consolidation_source_facts_max_tokens": 2048,
   "consolidation_source_facts_max_tokens_per_observation": 1024,
